@@ -1,0 +1,250 @@
+/*
+启动参数名前导字符可以为任意个数 / 或 - 。
+参数值可以空格或等号分开，例如： "/opt test" 或 "--opt=test" 。
+*/
+if(_ARGV.opt == "test"){
+	return;
+}
+
+import win.ui;
+/*DSG{{*/
+mainForm = win.form(text="MI2A4";right=511;bottom=423)
+mainForm.add(
+addFile={cls="button";text="添加文件";left=424;top=264;right=504;bottom=288;db=1;dr=1;z=16};
+amounts={cls="static";text="0";left=424;top=144;right=496;bottom=168;align="center";dr=1;dt=1;transparent=1;z=13};
+btn_get_path={cls="button";text="选择";left=424;top=384;right=504;bottom=408;db=1;dr=1;z=6};
+btn_merge={cls="button";text="合并";left=424;top=344;right=504;bottom=368;db=1;dr=1;z=3};
+btn_merge_cur={cls="button";text="合并选中";left=424;top=304;right=504;bottom=328;db=1;dr=1;z=7};
+but_del_all={cls="button";text="DelA";left=464;top=224;right=496;bottom=248;z=18};
+but_del_cur={cls="button";text="Del";left=424;top=224;right=456;bottom=248;z=17};
+cur_amounts={cls="static";text="0";left=424;top=192;right=496;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
+cur_file_num={cls="static";text="0";left=424;top=96;right=496;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
+file_num={cls="static";text="0";left=424;top=48;right=496;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
+listview={cls="listview";left=16;top=32;right=416;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
+out_path={cls="edit";text="out.pdf";left=72;top=384;right=416;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
+out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
+static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
+static2={cls="static";text="文件数量：";left=424;top=24;right=496;bottom=48;dr=1;dt=1;transparent=1;z=8};
+static3={cls="static";text="选中数量：";left=424;top=72;right=496;bottom=96;dr=1;dt=1;transparent=1;z=10};
+static5={cls="static";text="总金额：";left=424;top=120;right=496;bottom=144;dr=1;dt=1;transparent=1;z=12};
+static7={cls="static";text="选中金额：";left=424;top=168;right=496;bottom=192;dr=1;dt=1;transparent=1;z=14}
+)
+/*}}*/
+
+// 设置列表视图列
+var lv_name = 1;
+var lv_amou = 2;
+var lv_date = 3;
+var lv_size = 4;
+var lv_path = 5;
+mainForm.listview.insertColumn("文件名", 150, lv_name);
+mainForm.listview.insertColumn("金额", 70, lv_amou);
+mainForm.listview.insertColumn("修改日期", 130, lv_date);
+mainForm.listview.insertColumn("大小", 100, lv_size);
+mainForm.listview.insertColumn("路径", 400, lv_path);
+
+import fsys.dlg;
+import fsys.file;
+
+
+import process.python;
+
+var python = process.python.jsonRpc("pyMain");
+
+
+up_txt = function(){
+    var amt = 0;
+    for i,v in mainForm.listview.items{
+        amt += tonumber(v[lv_amou]);
+    }
+    mainForm.file_num.text = mainForm.listview.count;
+    mainForm.amounts.text = amt;
+}
+
+up_cur_txt = function(){
+    var selectedCount = 0;
+    var selectedAmount = 0;
+    for itemIndex in mainForm.listview.eachSelected(){
+        selectedAmount += tonumber(mainForm.listview.getItemText(itemIndex, lv_amou));
+        selectedCount++;
+    }
+    // 如果有变化更新显示
+    mainForm.cur_file_num.text = selectedCount;
+    mainForm.cur_amounts.text = selectedAmount;
+}
+
+// 添加文件到listview的通用函数
+addFilesToListView = function(files){
+    for(i=1; #files; 1){
+        var filePath = files[i];
+        // 文件类型过滤，只添加PDF文件
+        var end_type = string.right(filePath,4);
+        if(end_type != '.pdf' && end_type != '.PDF'){
+            continue; // 跳过非PDF文件
+        }
+        
+        
+        // 检查文件是否已存在（避免重复添加）
+        var exists = false;
+        for itemIndex in mainForm.listview.each(){
+            if(mainForm.listview.getItemText(itemIndex, lv_path) == filePath) {
+                exists = true;
+                break;
+            }
+		}
+        
+        if(exists) continue; // 跳过已存在的文件
+        
+        var fileName = io.splitpath(filePath).file;
+        var fileSize = fsys.file(filePath).size();
+        var modTime = fsys.file(filePath).lastModified().format("yyyy-mm-dd HH:MM:S");
+    	var amount = python.read_invoice_amount(filePath)[["result"]];
+        
+        // 添加文件信息到listview
+        var index = mainForm.listview.addItem();
+        mainForm.listview.setItemText(fileName, index, lv_name);  // 文件名
+        mainForm.listview.setItemText(amount, index, lv_amou); // 金额
+        mainForm.listview.setItemText(modTime, index, lv_date); // 修改时间
+        mainForm.listview.setItemText(fsys.formatSize(fileSize), index, lv_size); // 文件大小
+        mainForm.listview.setItemText(filePath, index, lv_path);  // 文件路径
+    }
+    up_txt();
+}
+
+//接受拖放文件
+mainForm.listview.wndproc = function(hwnd,message,wParam,lParam){
+    select(message) { 
+        case 0x233/*_WM_DROPFILES*/{ 
+            var files = win.getDropFile(wParam );
+        	if(files){
+            	addFilesToListView(files);
+        	}
+        } 
+    }
+}
+
+// 删除选中通用函数
+delFilesFromListView = function(){
+    for item,value in mainForm.listview.eachSelected(){
+        mainForm.listview.deleteItem(item);
+    }
+    up_txt();
+    up_cur_txt();
+}
+
+import key.hotkey;
+
+// ctrl +a 全选， 按键del 删除选中
+var ket_ = key.hotkey()
+ket_.onKeyDown = function(vk){
+	// 检查焦点是否在listview上
+    var focusHwnd = win.getFocus();
+    if(focusHwnd != mainForm.listview.hwnd) {
+        return; // 焦点不在listview上，不处理按键
+    }
+	select(vk) {
+ 		case 0x2E/*_VK_DELETE*/{
+        	delFilesFromListView();
+    	}
+        case 0x41/*_VK_A*/{
+        	if(key.getState(0x11/*_VK_CTRL*/)){
+                for itemIndex in mainForm.listview.each(){
+                    mainForm.listview.setSelected(itemIndex);
+                }
+        	}
+        	up_cur_txt();
+    	}
+    }
+}
+
+import fsys.dlg.dir;
+var file_type = 'PDF(*.pdf)|*.pdf;*.PDF';
+选择路径 = function()
+{
+	var title = "保存路径";
+	return fsys.dlg.open(file_type,title);
+	
+}
+// 设置路径
+set_path = function(path){
+	if(path){
+		mainForm.out_path.text = path;
+	}
+}
+// 选择保存路径按钮事件
+mainForm.btn_get_path.oncommand = function(id,event){
+	set_path(选择路径());
+}
+
+
+merge_invoices_fitz = function(paths){
+    var rep,err = python.merge_invoices_fitz(paths, mainForm.out_path.text);
+    if( rep[["result"]] ){  
+    	print( '调用成功');
+	} 
+	else{
+		print(  err )
+	}
+}
+
+// 合并按钮事件
+mainForm.btn_merge.oncommand = function(id,event){
+    var paths = [];
+    for i,v in mainForm.listview.items{
+        ..table.push(v[lv_path])
+    }
+    //print(paths);
+    merge_invoices_fitz(paths);
+}
+
+// 合并选中按钮事件
+mainForm.btn_merge_cur.oncommand = function(id,event){
+    var paths = [];
+    for itemIndex in mainForm.listview.eachSelected(){
+        ..table.push(paths,mainForm.listview.getItemText(itemIndex, lv_path));
+    }
+    merge_invoices_fitz(paths);
+}
+
+// 添加文件
+mainForm.addFile.oncommand = function(id,event){
+	var files = fsys.dlg.openEx(file_type);
+    if(files){
+        addFilesToListView(files);
+    }
+}
+
+// 更新选中文件数量和金额
+mainForm.listview.onClick = function(item,subItem,nmListView){ 
+	up_cur_txt();
+}
+
+import win.inputBox
+// 列表双击可修改金额
+mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
+    if(subItem == lv_amou){
+        print("owo")
+        var cur_amount = mainForm.listview.getItemText(item, lv_amou);
+        var new_amount = mainForm.inputBox("修改金额","请输入新的金额：",cur_amount)
+        if(new_amount != null){
+            mainForm.listview.setItemText(new_amount, item, lv_amou);
+            up_txt();
+            up_cur_txt();
+        }
+    }
+}
+
+// 删除选中
+mainForm.but_del_cur.oncommand = function(id,event){
+	delFilesFromListView();
+}
+
+// 清空
+mainForm.but_del_all.oncommand = function(id,event){
+	mainForm.listview.clear();
+	up_txt();
+    up_cur_txt();
+}
+
+mainForm.show();
+return win.loopMessage();
