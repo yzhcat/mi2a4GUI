@@ -56,8 +56,6 @@ class MyTarget(object):
         if not all_pdf_files:
             print("未找到任何PDF文件。")
             return
-        else:
-            print(f"\n共 {len(all_pdf_files)} 个PDF文件，开始合并...")
         
         # 创建一个新的PDF文档
         new_pdf = fitz.open()
@@ -121,9 +119,7 @@ class MyTarget(object):
                 page.show_pdf_page(dest_rect, single_pdf, 0)
                 
                 single_pdf.close()
-                
-                print(f"  已处理: {os.path.basename(pdf_file)} -> 第{index//4+1}页，位置{position_in_page+1}")
-                
+                                
             except Exception as e:
                 print(f"  处理文件 {pdf_file} 时出错: {e}")
         
@@ -131,8 +127,6 @@ class MyTarget(object):
         new_pdf.save(output_path)
         new_pdf.close()
         
-        print(f"\n处理完成！共合并了 {len(all_pdf_files)} 张发票。")
-        print(f"输出文件已保存至: {output_path}")
 
 if __name__ == "__main__":
     RPC( MyTarget() ) #启动 JSON-RPC 服务端
