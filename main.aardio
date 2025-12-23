@@ -15,8 +15,8 @@ amounts={cls="static";text="0";left=424;top=144;right=496;bottom=168;align="cent
 btn_get_path={cls="button";text="选择";left=424;top=384;right=504;bottom=408;db=1;dr=1;z=6};
 btn_merge={cls="button";text="合并";left=424;top=344;right=504;bottom=368;db=1;dr=1;z=3};
 btn_merge_cur={cls="button";text="合并选中";left=424;top=304;right=504;bottom=328;db=1;dr=1;z=7};
-but_del_all={cls="button";text="DelA";left=464;top=224;right=496;bottom=248;z=18};
-but_del_cur={cls="button";text="Del";left=424;top=224;right=456;bottom=248;z=17};
+but_del_all={cls="button";text="DelA";left=464;top=224;right=496;bottom=248;db=1;dr=1;z=18};
+but_del_cur={cls="button";text="Del";left=424;top=224;right=456;bottom=248;db=1;dr=1;z=17};
 cur_amounts={cls="static";text="0";left=424;top=192;right=496;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
 cur_file_num={cls="static";text="0";left=424;top=96;right=496;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
 file_num={cls="static";text="0";left=424;top=48;right=496;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};

@@ -3,7 +3,7 @@
 ## 项目简介
 
 MI2A4是一个基于aardio开发的PDF发票合并工具，原程序来源于[mi2-a4](https://gitee.com/yzhcat/mi2-a4.git)。本程序为mi2-a4项目创建了图形用户界面(GUI)，提供了更加友好的操作体验。
-
+![MI2A4界面](screenshot.png)
 ## 功能特点
 
 - **PDF发票管理**：支持添加、删除PDF文件列表
