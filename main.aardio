@@ -23,7 +23,7 @@ file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="cente
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
 out_path={cls="edit";text="out.pdf";left=72;top=384;right=608;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
-progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;edge=1;max=5;min=0;z=19};
+progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1;dl=1;dr=1;edge=1;max=5;min=0;z=19};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
 static2={cls="static";text="文件数量：";left=624;top=24;right=696;bottom=48;dr=1;dt=1;transparent=1;z=8};
 static3={cls="static";text="选中数量：";left=624;top=72;right=696;bottom=96;dr=1;dt=1;transparent=1;z=10};
