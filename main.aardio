@@ -23,6 +23,7 @@ file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="cente
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
 out_path={cls="edit";text="out.pdf";left=72;top=384;right=608;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
+progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;edge=1;max=5;min=0;z=19};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
 static2={cls="static";text="文件数量：";left=624;top=24;right=696;bottom=48;dr=1;dt=1;transparent=1;z=8};
 static3={cls="static";text="选中数量：";left=624;top=72;right=696;bottom=96;dr=1;dt=1;transparent=1;z=10};
@@ -30,6 +31,8 @@ static5={cls="static";text="总金额：";left=624;top=120;right=696;bottom=144;
 static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=192;dr=1;dt=1;transparent=1;z=14}
 )
 /*}}*/
+
+mainForm.progress.setRange(0,5);
 
 // 设置列表视图列
 var lv_name = 1;
@@ -178,32 +181,45 @@ mainForm.btn_get_path.oncommand = function(id,event){
 
 
 merge_invoices_fitz = function(paths){
+	mainForm.progress.stepIt();
+	if(!#paths){
+		mainForm.progress.stepIt();// 3
+		return;
+	}
     var rep,err = python.merge_invoices_fitz(paths, mainForm.out_path.text);
-    if( rep[["result"]] ){  
-    	print( '调用成功');
+    mainForm.progress.stepIt(); // 4
+/*
+	if( rep[["result"]] ){  
+    	print("调用成功");
 	} 
 	else{
 		print(  err )
-	}
+	} 
+*/
 }
 
 // 合并按钮事件
 mainForm.btn_merge.oncommand = function(id,event){
+	mainForm.progress.stepIt();
     var paths = [];
     for i,v in mainForm.listview.items{
-        ..table.push(v[lv_path])
+        ..table.push(paths,v[lv_path])
     }
-    //print(paths);
+    mainForm.progress.stepIt();
     merge_invoices_fitz(paths);
+    mainForm.progress.stepIt();
 }
 
 // 合并选中按钮事件
 mainForm.btn_merge_cur.oncommand = function(id,event){
+	mainForm.progress.stepIt(); //1
     var paths = [];
     for itemIndex in mainForm.listview.eachSelected(){
         ..table.push(paths,mainForm.listview.getItemText(itemIndex, lv_path));
     }
+    mainForm.progress.stepIt();//2
     merge_invoices_fitz(paths);
+    mainForm.progress.stepIt();//5
 }
 
 // 添加文件

@@ -4,3 +4,4 @@ pip/
 lib/
 py/
 !py/pyMain.py
+*.PDF

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<project ver="10" name="mi2a4" libEmbed="true" icon="res\发票.ico" ui="win" output="mi2a4.exe" CompanyName="单位名称" FileDescription="mi2a4" LegalCopyright="Copyright (C) 作者 2025" ProductName="mi2a4" InternalName="mi2a4" FileVersion="0.0.0.4" ProductVersion="0.0.0.4" publishDir="/dist/" dstrip="false" local="false" ignored="false">
+<project ver="10" name="mi2a4" libEmbed="true" icon="res\发票.ico" ui="win" output="mi2a4.exe" CompanyName="单位名称" FileDescription="mi2a4" LegalCopyright="Copyright (C) 作者 2025" ProductName="mi2a4" InternalName="mi2a4" FileVersion="0.0.0.5" ProductVersion="0.0.0.5" publishDir="/dist/" dstrip="false" local="false" ignored="false">
 	<file name="main.aardio" path="main.aardio" comment="main.aardio"/>
 	<folder name="开发工具" path="tools" embed="false" comment="目录" local="false" ignored="true">
 		<file name="安装模块" path="tools\pip.aardio" comment="tools\pip.aardio"/>
