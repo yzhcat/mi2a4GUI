@@ -3,5 +3,6 @@ dist/
 pip/
 lib/
 py/
+tools/
 !py/pyMain.py
 *.PDF
