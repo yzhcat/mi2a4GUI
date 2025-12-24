@@ -8,40 +8,40 @@ if(_ARGV.opt == "test"){
 
 import win.ui;
 /*DSG{{*/
-mainForm = win.form(text="MI2A4";right=511;bottom=423)
+mainForm = win.form(text="MI2A4";right=703;bottom=423)
 mainForm.add(
-addFile={cls="button";text="添加文件";left=424;top=264;right=504;bottom=288;db=1;dr=1;z=16};
-amounts={cls="static";text="0";left=424;top=144;right=496;bottom=168;align="center";dr=1;dt=1;transparent=1;z=13};
-btn_get_path={cls="button";text="选择";left=424;top=384;right=504;bottom=408;db=1;dr=1;z=6};
-btn_merge={cls="button";text="合并";left=424;top=344;right=504;bottom=368;db=1;dr=1;z=3};
-btn_merge_cur={cls="button";text="合并选中";left=424;top=304;right=504;bottom=328;db=1;dr=1;z=7};
-but_del_all={cls="button";text="DelA";left=464;top=224;right=496;bottom=248;db=1;dr=1;z=18};
-but_del_cur={cls="button";text="Del";left=424;top=224;right=456;bottom=248;db=1;dr=1;z=17};
-cur_amounts={cls="static";text="0";left=424;top=192;right=496;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
-cur_file_num={cls="static";text="0";left=424;top=96;right=496;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
-file_num={cls="static";text="0";left=424;top=48;right=496;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
-listview={cls="listview";left=16;top=32;right=416;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
-out_path={cls="edit";text="out.pdf";left=72;top=384;right=416;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
+addFile={cls="button";text="添加文件";left=616;top=264;right=696;bottom=288;db=1;dr=1;z=16};
+amounts={cls="static";text="0";left=624;top=144;right=696;bottom=168;align="center";dr=1;dt=1;transparent=1;z=13};
+btn_get_path={cls="button";text="选择";left=616;top=384;right=696;bottom=408;db=1;dr=1;z=6};
+btn_merge={cls="button";text="合并";left=616;top=344;right=696;bottom=368;db=1;dr=1;z=3};
+btn_merge_cur={cls="button";text="合并选中";left=616;top=304;right=696;bottom=328;db=1;dr=1;z=7};
+but_del_all={cls="button";text="DelA";left=656;top=224;right=696;bottom=248;db=1;dr=1;z=18};
+but_del_cur={cls="button";text="Del";left=616;top=224;right=656;bottom=248;db=1;dr=1;z=17};
+cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
+cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
+file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
+listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
+out_path={cls="edit";text="out.pdf";left=72;top=384;right=608;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
-static2={cls="static";text="文件数量：";left=424;top=24;right=496;bottom=48;dr=1;dt=1;transparent=1;z=8};
-static3={cls="static";text="选中数量：";left=424;top=72;right=496;bottom=96;dr=1;dt=1;transparent=1;z=10};
-static5={cls="static";text="总金额：";left=424;top=120;right=496;bottom=144;dr=1;dt=1;transparent=1;z=12};
-static7={cls="static";text="选中金额：";left=424;top=168;right=496;bottom=192;dr=1;dt=1;transparent=1;z=14}
+static2={cls="static";text="文件数量：";left=624;top=24;right=696;bottom=48;dr=1;dt=1;transparent=1;z=8};
+static3={cls="static";text="选中数量：";left=624;top=72;right=696;bottom=96;dr=1;dt=1;transparent=1;z=10};
+static5={cls="static";text="总金额：";left=624;top=120;right=696;bottom=144;dr=1;dt=1;transparent=1;z=12};
+static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=192;dr=1;dt=1;transparent=1;z=14}
 )
 /*}}*/
 
 // 设置列表视图列
 var lv_name = 1;
 var lv_amou = 2;
-var lv_date = 3;
-var lv_size = 4;
-var lv_path = 5;
+var lv_path = 3;
+var lv_date = 4;
+var lv_size = 5;
 mainForm.listview.insertColumn("文件名", 150, lv_name);
-mainForm.listview.insertColumn("金额", 70, lv_amou);
-mainForm.listview.insertColumn("修改日期", 130, lv_date);
-mainForm.listview.insertColumn("大小", 100, lv_size);
-mainForm.listview.insertColumn("路径", 400, lv_path);
+mainForm.listview.insertColumn("金额", 60, lv_amou);
+mainForm.listview.insertColumn("路径", 200, lv_path);
+mainForm.listview.insertColumn("修改日期", 120, lv_date);
+mainForm.listview.insertColumn("大小", 80, lv_size);
 
 import fsys.dlg;
 import fsys.file;
@@ -220,10 +220,13 @@ mainForm.listview.onClick = function(item,subItem,nmListView){
 }
 
 import win.inputBox
-// 列表双击可修改金额
+import win.clip;
+import process.popen;
+
+// 列表双击
 mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
+	// 修改金额
     if(subItem == lv_amou){
-        print("owo")
         var cur_amount = mainForm.listview.getItemText(item, lv_amou);
         var new_amount = mainForm.inputBox("修改金额","请输入新的金额：",cur_amount)
         if(new_amount != null){
@@ -231,7 +234,16 @@ mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
             up_txt();
             up_cur_txt();
         }
+    }// 打开文件所在目录
+    elseif(subItem == lv_name){
+    	var path = mainForm.listview.getItemText(item, lv_path);
+        var dir = io.splitpath(path).path;
+        process.popen.cmd('explorer.exe /select,"' + path + '"');
+    }//复制路径
+    elseif(subItem == lv_path){
+    	win.clip.write(mainForm.listview.getItemText(item, lv_path));
     }
+    
 }
 
 // 删除选中
