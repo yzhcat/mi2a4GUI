@@ -2,10 +2,21 @@
 启动参数名前导字符可以为任意个数 / 或 - 。
 参数值可以空格或等号分开，例如： "/opt test" 或 "--opt=test" 。
 */
-if(_ARGV.opt == "test"){
+import process.python;
+var python = process.python.jsonRpc("pyMain");
+
+if(#_ARGV){
+	import console;
+	console.attach(-1);
+	python.clear_logs();
+	//console.log(python.parse_arguments(_ARGV)[["result"]]);
+	python.parse_arguments(_ARGV);
+	console.log(python.get_logs()[["result"]]);
+	console.pause("请按回车键继续 ...");
 	return;
 }
 
+// -------------------------------------------------------------------------------------------------
 import win.ui;
 /*DSG{{*/
 mainForm = win.form(text="MI2A4";right=703;bottom=423)
@@ -48,12 +59,6 @@ mainForm.listview.insertColumn("大小", 80, lv_size);
 
 import fsys.dlg;
 import fsys.file;
-
-
-import process.python;
-
-var python = process.python.jsonRpc("pyMain");
-
 
 up_txt = function(){
     var amt = 0;
@@ -101,7 +106,7 @@ addFilesToListView = function(files){
         var fileName = io.splitpath(filePath).file;
         var fileSize = fsys.file(filePath).size();
         var modTime = fsys.file(filePath).lastModified().format("yyyy-mm-dd HH:MM:S");
-    	var amount = python.read_invoice_amount(filePath)[["result"]];
+    	var amount = python.read_pdf_amount(filePath)[["result"]];
         
         // 添加文件信息到listview
         var index = mainForm.listview.addItem();
@@ -180,6 +185,7 @@ mainForm.btn_get_path.oncommand = function(id,event){
 }
 
 
+// 调用python函数merge_invoices_fitz
 merge_invoices_fitz = function(paths){
 	mainForm.progress.stepIt();
 	if(!#paths){
@@ -187,15 +193,8 @@ merge_invoices_fitz = function(paths){
 		return;
 	}
     var rep,err = python.merge_invoices_fitz(paths, mainForm.out_path.text);
+    //chech_py_res(rep,err);
     mainForm.progress.stepIt(); // 4
-/*
-	if( rep[["result"]] ){  
-    	print("调用成功");
-	} 
-	else{
-		print(  err )
-	} 
-*/
 }
 
 // 合并按钮事件
