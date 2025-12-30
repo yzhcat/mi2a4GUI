@@ -1,0 +1,22 @@
+import win.ui;
+/*DSG{{*/
+var winform = win.form(text="aardio form";right=535;bottom=287;border="thin";max=false;min=false;mode="popup")
+winform.add(
+edit={cls="edit";left=0;top=0;right=536;bottom=288;edge=1;multiline=1;readonly=1;vscroll=1;z=1}
+)
+/*}}*/
+
+winform.onClose = function(hwnd,message,wParam,lParam){
+    // 隐藏窗口而不是关闭
+    winform.hide();
+    // 返回false阻止默认关闭行为
+    return false;
+}
+
+winform.trigger = function(){
+	winform.hide = !winform.hide;
+}
+
+//winform.show();
+//win.loopMessage();
+return winform;

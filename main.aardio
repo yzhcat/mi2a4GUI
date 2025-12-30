@@ -2,21 +2,31 @@
 启动参数名前导字符可以为任意个数 / 或 - 。
 参数值可以空格或等号分开，例如： "/opt test" 或 "--opt=test" 。
 */
-import process.python;
-var python = process.python.jsonRpc("pyMain");
+import py3;
+//import py3.pip;
+//py3.pip("install","PyMuPDF");
 
 if(#_ARGV){
-	import console;
+	if(_ARGV.attach){
+		import console;
+		py3.export.aardio = {
+			log_ = function(str){
+				console.log(str);
+			}
+		};
+
+	}
+	else{
+		import console.init;
+		py3.export.aardio = {log_ = function(str){}};
+	}
+	
 	console.attach(-1);
-	python.clear_logs();
-	//console.log(python.parse_arguments(_ARGV)[["result"]]);
-	python.parse_arguments(_ARGV);
-	console.log(python.get_logs()[["result"]]);
-	console.pause("请按回车键继续 ...");
+	var pyMain = py3.import("pyMain");
+	pyMain.aardio_main(_ARGV);
 	return;
 }
 
-// -------------------------------------------------------------------------------------------------
 import win.ui;
 /*DSG{{*/
 mainForm = win.form(text="MI2A4";right=703;bottom=423)
@@ -28,8 +38,10 @@ btn_merge={cls="button";text="合并";left=616;top=344;right=696;bottom=368;db=1
 btn_merge_cur={cls="button";text="合并选中";left=616;top=304;right=696;bottom=328;db=1;dr=1;z=7};
 but_del_all={cls="button";text="DelA";left=656;top=224;right=696;bottom=248;db=1;dr=1;z=18};
 but_del_cur={cls="button";text="Del";left=616;top=224;right=656;bottom=248;db=1;dr=1;z=17};
+button={cls="button";text="i";left=680;top=8;right=696;bottom=24;dr=1;dt=1;z=22};
 cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
 cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
+def_layout={cls="radiobutton";text="横向 2x2";left=176;top=8;right=248;bottom=24;dl=1;dt=1;z=21};
 file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
 out_path={cls="edit";text="out.pdf";left=72;top=384;right=608;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
@@ -38,11 +50,66 @@ progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
 static2={cls="static";text="文件数量：";left=624;top=24;right=696;bottom=48;dr=1;dt=1;transparent=1;z=8};
 static3={cls="static";text="选中数量：";left=624;top=72;right=696;bottom=96;dr=1;dt=1;transparent=1;z=10};
+static4={cls="static";text="布局选择：";left=104;top=8;right=168;bottom=24;dl=1;dt=1;transparent=1;z=20};
 static5={cls="static";text="总金额：";left=624;top=120;right=696;bottom=144;dr=1;dt=1;transparent=1;z=12};
 static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=192;dr=1;dt=1;transparent=1;z=14}
 )
 /*}}*/
 
+
+var logForm = mainForm.loadForm("\dlg\log_out.aardio");
+
+var run_dir = io.curDir();
+logForm.edit.print("run_dir :",run_dir);
+
+py3.export.aardio ={log_ = function(str){logForm.edit.print(str)}}
+var pyMain = py3.import("pyMain");
+
+// 获取PDF布局信息
+logForm.edit.print("获取PDF布局信息");
+// python 字典解析为aardio 字典
+var layout = pyMain.get_layouts_info().parseValue();
+logForm.edit.print(layout)
+// 遍历布局字典,创建多个单选按钮
+var i = 0;
+var ctrl_Table = {};  // 存储控件配置的表
+for k,v in table.eachName(layout){
+    logForm.edit.print(k,v)
+    var ctrl_name = "layout_btn_"+i+1;
+    logForm.edit.print("add: "+ctrl_name);
+    // 横排
+    ctrl_Table[ctrl_name] = {
+        cls="radiobutton";
+        text=k;
+        left=176+72*i;
+        top=8;
+        right=248+72*i;
+        bottom=24;
+        dl=1;
+        dt=1;
+        z=21+i;
+    }
+    i++;
+}
+mainForm.remove("def_layout");
+mainForm.add(ctrl_Table);
+// 第一个单选按钮默认选中
+mainForm.layout_btn_1.checked = true;
+
+get_btn_check = function(){
+    for k,v in table.eachName(ctrl_Table){
+        //var info = mainForm[k].text;
+    	//var layoutset = layout[info];
+    	//logForm.edit.print(k,mainForm[k].checked,info,layoutset);
+        if(mainForm[k].checked){
+            logForm.edit.print("选中: "+mainForm[k].text);
+            return mainForm[k].text;
+        }
+
+    }
+}
+
+// 初始化进度条
 mainForm.progress.setRange(0,5);
 
 // 设置列表视图列
@@ -56,9 +123,6 @@ mainForm.listview.insertColumn("金额", 60, lv_amou);
 mainForm.listview.insertColumn("路径", 200, lv_path);
 mainForm.listview.insertColumn("修改日期", 120, lv_date);
 mainForm.listview.insertColumn("大小", 80, lv_size);
-
-import fsys.dlg;
-import fsys.file;
 
 up_txt = function(){
     var amt = 0;
@@ -81,6 +145,7 @@ up_cur_txt = function(){
     mainForm.cur_amounts.text = selectedAmount;
 }
 
+import fsys.file;
 // 添加文件到listview的通用函数
 addFilesToListView = function(files){
     for(i=1; #files; 1){
@@ -103,10 +168,13 @@ addFilesToListView = function(files){
         
         if(exists) continue; // 跳过已存在的文件
         
+        logForm.edit.print('add File:', filePath)
+        
         var fileName = io.splitpath(filePath).file;
         var fileSize = fsys.file(filePath).size();
         var modTime = fsys.file(filePath).lastModified().format("yyyy-mm-dd HH:MM:S");
-    	var amount = python.read_pdf_amount(filePath)[["result"]];
+    	var amount = pyMain.read_pdf_amount(filePath);
+    	
         
         // 添加文件信息到listview
         var index = mainForm.listview.addItem();
@@ -135,6 +203,7 @@ mainForm.listview.wndproc = function(hwnd,message,wParam,lParam){
 delFilesFromListView = function(){
     for item,value in mainForm.listview.eachSelected(){
         mainForm.listview.deleteItem(item);
+        logForm.edit.print('remove File:', value)
     }
     up_txt();
     up_cur_txt();
@@ -165,7 +234,7 @@ ket_.onKeyDown = function(vk){
     }
 }
 
-import fsys.dlg.dir;
+import fsys.dlg;
 var file_type = 'PDF(*.pdf)|*.pdf;*.PDF';
 选择路径 = function()
 {
@@ -192,9 +261,10 @@ merge_invoices_fitz = function(paths){
 		mainForm.progress.stepIt();// 3
 		return;
 	}
-    var rep,err = python.merge_invoices_fitz(paths, mainForm.out_path.text);
-    //chech_py_res(rep,err);
+    var save_path = pyMain.merge_invoices_fitz(paths, mainForm.out_path.text,layout[get_btn_check()]);
     mainForm.progress.stepIt(); // 4
+    logForm.edit.print("save:",save_path);
+    logForm.edit.print("cur path:",io.curDir());
 }
 
 // 合并按钮事件
@@ -224,6 +294,7 @@ mainForm.btn_merge_cur.oncommand = function(id,event){
 // 添加文件
 mainForm.addFile.oncommand = function(id,event){
 	var files = fsys.dlg.openEx(file_type);
+	io.curDir(run_dir);
     if(files){
         addFilesToListView(files);
     }
@@ -269,8 +340,14 @@ mainForm.but_del_cur.oncommand = function(id,event){
 // 清空
 mainForm.but_del_all.oncommand = function(id,event){
 	mainForm.listview.clear();
+	logForm.edit.print("remove all file");
 	up_txt();
     up_cur_txt();
+}
+
+// log显示切换
+mainForm.button.oncommand = function(id,event){
+    logForm.trigger();
 }
 
 mainForm.show();
