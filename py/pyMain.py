@@ -282,6 +282,7 @@ def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT):
             
         except Exception as e:
             print(f"  处理文件 {pdf_file} 时出错: {e}")
+            continue
     
     # 保存合并的PDF
     output_path = check_file_exists(output_path)
@@ -295,8 +296,11 @@ def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT):
     return output_path
 
 def log_help():
-    print("使用方法: python main.py [路径1] [路径2] ... [输出文件名.pdf]")
-    print("或者: python main.py [目录列表.txt]")
+    print("使用方法:")
+    print("当第一个或最后一个参数是*.pdf时，会作为输出文件名")
+    print("APP [路径1] [路径2] ... [输出文件名.pdf]")
+    print("当第一个参数是*.txt时，会读取txt文件中的参数，忽略后面的参数")
+    print("APP [目录列表.txt]")
     print("默认输出文件名: out.pdf")
     print(f"默认布局: {LAYOUTS[DEFAULT_LAYOUT].get_description()}")
     print("布局选项:")
@@ -387,17 +391,21 @@ def aardio_main(args):
     
     # 如果解析失败，直接返回
     if source_paths is None:
-        return
+        print("参数解析失败，请检查输入。")
+        return None
     
     # 收集所有目录中的PDF文件
     all_pdf_files = get_file_from_folders(source_paths)
     
     # 如果没有找到PDF文件，直接返回
     if not all_pdf_files:
-        return
+        print("未找到任何PDF文件。")
+        return None
     
     # 合并PDF文件
-    merge_invoices_fitz(all_pdf_files, output_file, layout)
+    save_path = merge_invoices_fitz(all_pdf_files, output_file, layout)
+    return save_path
+
 # 使用示例
 if __name__ == "__main__":
     main()

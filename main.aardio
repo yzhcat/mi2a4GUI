@@ -23,7 +23,16 @@ if(#_ARGV){
 	
 	console.attach(-1);
 	var pyMain = py3.import("pyMain");
-	pyMain.aardio_main(_ARGV);
+	var out_file_path = pyMain.aardio_main(_ARGV);
+	if(!out_file_path){console.log("no out_file_path");return ; };
+	
+	if(_ARGV.print){
+		import fsys.file;
+		import fsys.openWith
+		file_path = fsys.file(out_file_path).path;
+		console.log("open file",file_path);
+		fsys.openWith(file_path);
+	}
 	return;
 }
 
@@ -31,20 +40,22 @@ import win.ui;
 /*DSG{{*/
 mainForm = win.form(text="MI2A4";right=703;bottom=423)
 mainForm.add(
-addFile={cls="button";text="添加文件";left=616;top=264;right=696;bottom=288;db=1;dr=1;z=16};
+addFile={cls="button";text="添加文件";left=616;top=256;right=696;bottom=280;db=1;dr=1;z=16};
 amounts={cls="static";text="0";left=624;top=144;right=696;bottom=168;align="center";dr=1;dt=1;transparent=1;z=13};
-btn_get_path={cls="button";text="选择";left=616;top=384;right=696;bottom=408;db=1;dr=1;z=6};
-btn_merge={cls="button";text="合并";left=616;top=344;right=696;bottom=368;db=1;dr=1;z=3};
-btn_merge_cur={cls="button";text="合并选中";left=616;top=304;right=696;bottom=328;db=1;dr=1;z=7};
+btn_get_path={cls="button";text="选择";left=528;top=384;right=608;bottom=408;db=1;dr=1;z=6};
+btn_merge={cls="button";text="合并";left=616;top=320;right=696;bottom=344;db=1;dr=1;z=3};
+btn_merge_cur={cls="button";text="合并选中";left=616;top=288;right=696;bottom=312;db=1;dr=1;z=7};
+btn_print={cls="button";text="打印";left=616;top=384;right=696;bottom=408;db=1;dr=1;z=23};
 but_del_all={cls="button";text="DelA";left=656;top=224;right=696;bottom=248;db=1;dr=1;z=18};
 but_del_cur={cls="button";text="Del";left=616;top=224;right=656;bottom=248;db=1;dr=1;z=17};
 button={cls="button";text="i";left=680;top=8;right=696;bottom=24;dr=1;dt=1;z=22};
+cbox_print={cls="checkbox";text="并打印";left=624;top=352;right=688;bottom=368;db=1;dr=1;z=24};
 cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
 cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
 def_layout={cls="radiobutton";text="横向 2x2";left=176;top=8;right=248;bottom=24;dl=1;dt=1;z=21};
 file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
-out_path={cls="edit";text="out.pdf";left=72;top=384;right=608;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
+out_path={cls="edit";text="out.pdf";left=72;top=384;right=520;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
 progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1;dl=1;dr=1;edge=1;max=5;min=0;z=19};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
@@ -55,7 +66,6 @@ static5={cls="static";text="总金额：";left=624;top=120;right=696;bottom=144;
 static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=192;dr=1;dt=1;transparent=1;z=14}
 )
 /*}}*/
-
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
 
@@ -242,53 +252,57 @@ var file_type = 'PDF(*.pdf)|*.pdf;*.PDF';
 	return fsys.dlg.open(file_type,title);
 	
 }
-// 设置路径
-set_path = function(path){
+// 设置保存路径
+set_save_path = function(path){
 	if(path){
 		mainForm.out_path.text = path;
+		logForm.edit.print("out_path:",path);
 	}
 }
 // 选择保存路径按钮事件
 mainForm.btn_get_path.oncommand = function(id,event){
-	set_path(选择路径());
+	set_save_path(选择路径());
 }
 
 
 // 调用python函数merge_invoices_fitz
-merge_invoices_fitz = function(paths){
-	mainForm.progress.stepIt();
+merge_invoices_fitz = function(path_from){
+	mainForm.progress.stepIt();// 1
+    var paths = [];
+    if(path_from == "all"){
+    	for i,v in mainForm.listview.items{
+        	..table.push(paths,v[lv_path])
+    	}
+    }elseif(path_from == "cur"){
+    	for itemIndex in mainForm.listview.eachSelected(){
+        	..table.push(paths,mainForm.listview.getItemText(itemIndex, lv_path));
+    	}
+    }
+	mainForm.progress.stepIt();// 2
 	if(!#paths){
-		mainForm.progress.stepIt();// 3
+		mainForm.progress.stepIt();
+		mainForm.msgbox("文件列表为空","合并");
+		mainForm.progress.pos = 0;
 		return;
 	}
     var save_path = pyMain.merge_invoices_fitz(paths, mainForm.out_path.text,layout[get_btn_check()]);
-    mainForm.progress.stepIt(); // 4
+	mainForm.progress.stepIt(); // 3
+    set_save_path(save_path);
     logForm.edit.print("save:",save_path);
     logForm.edit.print("cur path:",io.curDir());
+    mainForm.progress.stepIt(); // 4
+    if (mainForm.cbox_print.checked){opensavefileWith();}
+    mainForm.progress.stepIt(); // 5
 }
 
 // 合并按钮事件
 mainForm.btn_merge.oncommand = function(id,event){
-	mainForm.progress.stepIt();
-    var paths = [];
-    for i,v in mainForm.listview.items{
-        ..table.push(paths,v[lv_path])
-    }
-    mainForm.progress.stepIt();
-    merge_invoices_fitz(paths);
-    mainForm.progress.stepIt();
+    merge_invoices_fitz("all");
 }
 
 // 合并选中按钮事件
 mainForm.btn_merge_cur.oncommand = function(id,event){
-	mainForm.progress.stepIt(); //1
-    var paths = [];
-    for itemIndex in mainForm.listview.eachSelected(){
-        ..table.push(paths,mainForm.listview.getItemText(itemIndex, lv_path));
-    }
-    mainForm.progress.stepIt();//2
-    merge_invoices_fitz(paths);
-    mainForm.progress.stepIt();//5
+    merge_invoices_fitz("cur");
 }
 
 // 添加文件
@@ -311,6 +325,8 @@ import process.popen;
 
 // 列表双击
 mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
+	logForm.edit.print('DClick:',item,subItem);
+	if(item == 0){return ;} 
 	// 修改金额
     if(subItem == lv_amou){
         var cur_amount = mainForm.listview.getItemText(item, lv_amou);
@@ -320,14 +336,18 @@ mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
             up_txt();
             up_cur_txt();
         }
+        logForm.edit.print('修改金额:',new_amount);
     }// 打开文件所在目录
     elseif(subItem == lv_name){
     	var path = mainForm.listview.getItemText(item, lv_path);
+    	if (!#path){return ; }
         var dir = io.splitpath(path).path;
+        logForm.edit.print('打开目录:',dir,path);
         process.popen.cmd('explorer.exe /select,"' + path + '"');
     }//复制路径
     elseif(subItem == lv_path){
     	win.clip.write(mainForm.listview.getItemText(item, lv_path));
+    	logForm.edit.print('复制到剪贴板');
     }
     
 }
@@ -348,6 +368,19 @@ mainForm.but_del_all.oncommand = function(id,event){
 // log显示切换
 mainForm.button.oncommand = function(id,event){
     logForm.trigger();
+}
+
+// 打开保存的文件
+import fsys.openWith
+opensavefileWith = function(){
+	var file_path = mainForm.out_path.text;
+	file_path = fsys.file(file_path).path;
+	logForm.edit.print("open file",file_path);
+	fsys.openWith(file_path);
+}
+
+mainForm.btn_print.oncommand = function(id,event){
+	opensavefileWith();
 }
 
 mainForm.show();

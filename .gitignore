@@ -2,7 +2,7 @@
 dist/
 pip/
 lib/
-py/
+py/*
 tools/
 !py/pyMain.py
 *.PDF
