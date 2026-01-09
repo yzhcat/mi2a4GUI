@@ -68,6 +68,8 @@ static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=1
 /*}}*/
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
+logForm.edit.print("releases 1.1.1:");
+logForm.edit.print("https://gitee.com/yzhcat/mi2a4-gui/releases/");
 
 var run_dir = io.curDir();
 logForm.edit.print("run_dir :",run_dir);
@@ -79,7 +81,6 @@ var pyMain = py3.import("pyMain");
 logForm.edit.print("获取PDF布局信息");
 // python 字典解析为aardio 字典
 var layout = pyMain.get_layouts_info().parseValue();
-logForm.edit.print(layout)
 // 遍历布局字典,创建多个单选按钮
 var i = 0;
 var ctrl_Table = {};  // 存储控件配置的表
