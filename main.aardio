@@ -50,9 +50,10 @@ but_del_all={cls="button";text="DelA";left=656;top=224;right=696;bottom=248;db=1
 but_del_cur={cls="button";text="Del";left=616;top=224;right=656;bottom=248;db=1;dr=1;z=17};
 button={cls="button";text="i";left=680;top=8;right=696;bottom=24;dr=1;dt=1;z=22};
 cbox_print={cls="checkbox";text="并打印";left=624;top=352;right=688;bottom=368;db=1;dr=1;z=24};
+combobox={cls="combobox";left=552;top=8;right=608;bottom=28;dr=1;dt=1;edge=1;items={"right","center","left"};mode="dropdownlist";z=26};
 cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
 cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
-def_layout={cls="radiobutton";text="横向 2x2";left=176;top=8;right=248;bottom=24;dl=1;dt=1;z=21};
+def_layout={cls="radiobutton";text="横向 2x2";left=144;top=8;right=216;bottom=24;dl=1;dt=1;group=1;z=21};
 file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
 out_path={cls="edit";text="./out.pdf";left=72;top=384;right=520;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
@@ -61,8 +62,9 @@ progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
 static2={cls="static";text="文件数量：";left=624;top=24;right=696;bottom=48;dr=1;dt=1;transparent=1;z=8};
 static3={cls="static";text="选中数量：";left=624;top=72;right=696;bottom=96;dr=1;dt=1;transparent=1;z=10};
-static4={cls="static";text="布局选择：";left=104;top=8;right=168;bottom=24;dl=1;dt=1;transparent=1;z=20};
+static4={cls="static";text="布局选择：";left=72;top=8;right=136;bottom=24;dl=1;dt=1;transparent=1;z=20};
 static5={cls="static";text="总金额：";left=624;top=120;right=696;bottom=144;dr=1;dt=1;transparent=1;z=12};
+static6={cls="static";text="对齐方式：";left=496;top=8;right=560;bottom=24;dr=1;dt=1;transparent=1;z=25};
 static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=192;dr=1;dt=1;transparent=1;z=14}
 )
 /*}}*/
@@ -92,13 +94,13 @@ for k,v in table.eachName(layout){
     ctrl_Table[ctrl_name] = {
         cls="radiobutton";
         text=k;
-        left=176+72*i;
+        left=140+72*i;
         top=8;
-        right=248+72*i;
+        right=212+72*i;
         bottom=24;
         dl=1;
         dt=1;
-        z=21+i;
+        z=21;
     }
     i++;
 }
@@ -286,7 +288,12 @@ merge_invoices_fitz = function(path_from){
 		mainForm.progress.pos = 0;
 		return;
 	}
-    var save_path = pyMain.merge_invoices_fitz(paths, mainForm.out_path.text,layout[get_btn_check()]);
+    var save_path = pyMain.merge_invoices_fitz(
+    paths, 					// 文件列表
+    mainForm.out_path.text,	// 保持路径
+    layout[get_btn_check()],// 布局方式
+    mainForm.combobox.text	// 对齐方式
+    );
 	mainForm.progress.stepIt(); // 3
     set_save_path(save_path);
     logForm.edit.print("save:",save_path);
