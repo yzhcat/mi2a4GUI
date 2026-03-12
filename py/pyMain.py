@@ -391,7 +391,6 @@ def aardio_main(args):
     
     # 如果解析失败，直接返回
     if source_paths is None:
-        print("参数解析失败，请检查输入。")
         return None
     
     # 收集所有目录中的PDF文件

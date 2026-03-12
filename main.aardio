@@ -21,10 +21,10 @@ if(#_ARGV){
 		py3.export.aardio = {log_ = function(str){}};
 	}
 	
-	console.attach(-1);
+	//console.attach(-1);
 	var pyMain = py3.import("pyMain");
 	var out_file_path = pyMain.aardio_main(_ARGV);
-	if(!out_file_path){console.log("no out_file_path");return ; };
+	if(!out_file_path){return ; };
 	
 	if(_ARGV.print){
 		import fsys.file;
@@ -55,7 +55,7 @@ cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="
 def_layout={cls="radiobutton";text="横向 2x2";left=176;top=8;right=248;bottom=24;dl=1;dt=1;z=21};
 file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
-out_path={cls="edit";text="out.pdf";left=72;top=384;right=520;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
+out_path={cls="edit";text="./out.pdf";left=72;top=384;right=520;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
 progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1;dl=1;dr=1;edge=1;max=5;min=0;z=19};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
@@ -68,7 +68,7 @@ static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=1
 /*}}*/
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
-logForm.edit.print("releases 1.1.1:");
+logForm.edit.print("releases 1.1.2:");
 logForm.edit.print("https://gitee.com/yzhcat/mi2a4-gui/releases/");
 
 var run_dir = io.curDir();
@@ -78,16 +78,16 @@ py3.export.aardio ={log_ = function(str){logForm.edit.print(str)}}
 var pyMain = py3.import("pyMain");
 
 // 获取PDF布局信息
-logForm.edit.print("获取PDF布局信息");
+//logForm.edit.print("获取PDF布局信息");
 // python 字典解析为aardio 字典
 var layout = pyMain.get_layouts_info().parseValue();
 // 遍历布局字典,创建多个单选按钮
 var i = 0;
 var ctrl_Table = {};  // 存储控件配置的表
 for k,v in table.eachName(layout){
-    logForm.edit.print(k,v)
     var ctrl_name = "layout_btn_"+i+1;
-    logForm.edit.print("add: "+ctrl_name);
+    //logForm.edit.print(k,v)
+    //logForm.edit.print("add: "+ctrl_name);
     // 横排
     ctrl_Table[ctrl_name] = {
         cls="radiobutton";
@@ -375,6 +375,10 @@ mainForm.button.oncommand = function(id,event){
 import fsys.openWith
 opensavefileWith = function(){
 	var file_path = mainForm.out_path.text;
+	if(!fsys.isFile(file_path))	{
+		mainForm.msgboxErr("未找到文件","打开失败");
+		return; 
+	}
 	file_path = fsys.file(file_path).path;
 	logForm.edit.print("open file",file_path);
 	fsys.openWith(file_path);
