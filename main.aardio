@@ -70,7 +70,7 @@ static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=1
 /*}}*/
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
-logForm.edit.print("releases 1.1.3:");
+logForm.edit.print("releases 1.1.4:");
 logForm.edit.print("https://gitee.com/yzhcat/mi2a4-gui/releases/");
 
 var run_dir = io.curDir();
