@@ -70,7 +70,7 @@ static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=1
 /*}}*/
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
-logForm.edit.print("releases 1.1.2:");
+logForm.edit.print("releases 1.1.3:");
 logForm.edit.print("https://gitee.com/yzhcat/mi2a4-gui/releases/");
 
 var run_dir = io.curDir();
@@ -182,13 +182,13 @@ addFilesToListView = function(files){
         if(exists) continue; // 跳过已存在的文件
         
         logForm.edit.print('add File:', filePath)
-        
-        var fileName = io.splitpath(filePath).file;
-        var fileSize = fsys.file(filePath).size();
-        var modTime = fsys.file(filePath).lastModified().format("yyyy-mm-dd HH:MM:S");
+        var fileName = io.splitpath(filePath).file; 
     	var amount = pyMain.read_pdf_amount(filePath);
-    	
-        
+                
+        var curfile = fsys.file(filePath);
+        var fileSize = curfile.size();
+        var modTime = curfile.lastModified().addHours(8).format("%Y/%m/%d %H:%M:%S");
+
         // 添加文件信息到listview
         var index = mainForm.listview.addItem();
         mainForm.listview.setItemText(fileName, index, lv_name);  // 文件名
