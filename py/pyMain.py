@@ -89,7 +89,7 @@ def read_pdf_amount(pdf_file_path) -> float:
     invoice_page = single_pdf[0]
 
     amount_max = read_invoice_amount(invoice_page)
-    
+    print(f"  发票 {os.path.basename(pdf_file_path)} 金额: {amount_max}")
     return amount_max
 
 # 读取发票金额
@@ -112,9 +112,12 @@ def read_invoice_amount(page) -> float:
     amount_max = 0.0
 
     # 遍历文本块，寻找关键词及附近的金额
+    print("-" * 20)
+    print("  正在分析文本块以提取金额...")
     for block in blocks:
         x0, y0, x1, y1, text, block_no, block_type = block
         text_clean = text.strip()
+        text_clean = text.replace(' ', '').strip()  # 去除空格
 
         # 检查当前文本块是否包含关键词
         for keyword in amount_keywords:
@@ -125,12 +128,12 @@ def read_invoice_amount(page) -> float:
                 pattern = r'[¥￥]?\s*(\d+(?:,\d{3})*(?:[.·]\d+)?)'  # 匹配任意长度数字，支持千分位和任意位数小数，支持间隔点
                 match = re.search(pattern, text_clean)
                 if match:
+                    print(f"    查找金额，关键词: '{keyword}'，文本: '{text_clean}'，匹配结果: {match.group(1)}")
                     amount = match.group(1).replace(',', '').replace('·', '.')  # 去除千分位逗号，将间隔点替换为小数点
-                    
+
                     # 更新最大金额
                     if float(amount) > amount_max:
                         amount_max = float(amount)
-
     return amount_max
 
 def check_file_exists(output_path):
@@ -148,7 +151,7 @@ def check_file_exists(output_path):
             counter += 1
     return output_path
 
-def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT, align=DEFAULT_ALIGN):
+def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT, align=DEFAULT_ALIGN,sum_amount=True):
     """
     使用PyMuPDF将所有PDF文件按照指定布局合并到页面上。
     
@@ -156,6 +159,8 @@ def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT, align
     - all_pdf_files: PDF文件列表
     - output_path: 输出文件路径
     - layout: 布局类型，默认值为DEFAULT_LAYOUT
+    - align: 对齐方式，默认值为DEFAULT_ALIGN
+    - sum_amount: 是否计算总金额，默认值为True
     """
 
     if not all_pdf_files:
@@ -216,11 +221,11 @@ def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT, align
             invoice_page = single_pdf[0]
             
             # 读取发票金额
-            amount = read_invoice_amount(invoice_page)
-            if amount:
-                amount_sum += float(amount)
-
-            print(f"  发票 {os.path.basename(pdf_file)} 金额: {amount}")
+            if sum_amount:
+                amount = read_invoice_amount(invoice_page)
+                if amount:
+                    amount_sum += float(amount)
+                print(f"  发票 {os.path.basename(pdf_file)} 金额: {amount}")
 
             # 获取页面的矩形
             src_rect = invoice_page.rect
@@ -265,7 +270,6 @@ def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT, align
             
         except Exception as e:
             print(f"  处理文件 {pdf_file} 时出错: {e}")
-            continue
     
     # 保存合并的PDF
     output_path = check_file_exists(output_path)
@@ -276,7 +280,8 @@ def merge_invoices_fitz(all_pdf_files, output_path, layout=DEFAULT_LAYOUT, align
     print(f"输出文件已保存至: {output_path}")
     print(f"布局: {orientation} {cols}x{rows}")
     print(f"对齐方式: {align}")
-    print(f"总金额: {amount_sum:.2f}")
+    if sum_amount:
+        print(f"总金额: {amount_sum:.2f}")
     return output_path
 
 def log_help():

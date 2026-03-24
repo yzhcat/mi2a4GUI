@@ -2,7 +2,7 @@ import win.ui;
 /*DSG{{*/
 var winform = win.form(text="log";right=535;bottom=287;border="thin";max=false;min=false;mode="popup")
 winform.add(
-edit={cls="edit";left=0;top=0;right=536;bottom=288;edge=1;multiline=1;readonly=1;vscroll=1;z=1}
+edit={cls="edit";left=0;top=0;right=536;bottom=288;edge=1;hscroll=1;multiline=1;readonly=1;vscroll=1;z=1}
 )
 /*}}*/
 

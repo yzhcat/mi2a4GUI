@@ -70,13 +70,13 @@ static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=1
 /*}}*/
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
-logForm.edit.print("releases 1.1.5:");
+logForm.edit.print("releases 1.1.6:");
 logForm.edit.print("https://gitee.com/yzhcat/mi2a4-gui/releases/");
 
 var run_dir = io.curDir();
 logForm.edit.print("run_dir :",run_dir);
 
-py3.export.aardio ={log_ = function(str){logForm.edit.print(str)}}
+py3.export.aardio ={log_ = function(str){logForm.edit.print("py:"+str)}}
 var pyMain = py3.import("pyMain");
 
 // 获取PDF布局信息
@@ -181,7 +181,6 @@ addFilesToListView = function(files){
         
         if(exists) continue; // 跳过已存在的文件
         
-        logForm.edit.print('add File:', filePath)
         var fileName = io.splitpath(filePath).file; 
     	var amount = pyMain.read_pdf_amount(filePath);
                 
@@ -292,7 +291,8 @@ merge_invoices_fitz = function(path_from){
     paths, 					// 文件列表
     mainForm.out_path.text,	// 保持路径
     layout[get_btn_check()],// 布局方式
-    mainForm.combobox.text	// 对齐方式
+    mainForm.combobox.text,	// 对齐方式
+    false					// 关闭金额统计
     );
 	mainForm.progress.stepIt(); // 3
     set_save_path(save_path);
@@ -333,7 +333,7 @@ import process.popen;
 
 // 列表双击
 mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
-	logForm.edit.print('DClick:',item,subItem);
+	//logForm.edit.print('DClick:',item,subItem);
 	if(item == 0){return ;} 
 	// 修改金额
     if(subItem == lv_amou){
@@ -343,19 +343,21 @@ mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
             mainForm.listview.setItemText(new_amount, item, lv_amou);
             up_txt();
             up_cur_txt();
+        	logForm.edit.print('修改金额:',new_amount);
         }
-        logForm.edit.print('修改金额:',new_amount);
     }// 打开文件所在目录
     elseif(subItem == lv_name){
     	var path = mainForm.listview.getItemText(item, lv_path);
     	if (!#path){return ; }
-        var dir = io.splitpath(path).path;
-        logForm.edit.print('打开目录:',dir,path);
-        process.popen.cmd('explorer.exe /select,"' + path + '"');
+        logForm.edit.print('打开文件:'+mainForm.listview.getItemText(item, lv_name));
+        opensavefileWith(path)
     }//复制路径
     elseif(subItem == lv_path){
-    	win.clip.write(mainForm.listview.getItemText(item, lv_path));
+        var path = mainForm.listview.getItemText(item, lv_path);
+    	win.clip.write(path);
     	logForm.edit.print('复制到剪贴板');
+    	logForm.edit.print('打开目录:'+path);
+        process.popen.cmd('explorer.exe /select,"' + path + '"');
     }
     
 }
@@ -378,10 +380,9 @@ mainForm.button.oncommand = function(id,event){
     logForm.trigger();
 }
 
-// 打开保存的文件
+// 打开文件
 import fsys.openWith
-opensavefileWith = function(){
-	var file_path = mainForm.out_path.text;
+opensavefileWith = function(file_path){
 	if(!fsys.isFile(file_path))	{
 		mainForm.msgboxErr("未找到文件","打开失败");
 		return; 
@@ -392,7 +393,8 @@ opensavefileWith = function(){
 }
 
 mainForm.btn_print.oncommand = function(id,event){
-	opensavefileWith();
+    // 打开合并后的文件
+	opensavefileWith(mainForm.out_path.text);
 }
 
 mainForm.show();
