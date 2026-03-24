@@ -349,7 +349,6 @@ mainForm.listview.onDoubleClick = function(item,subItem,nmListView){
     elseif(subItem == lv_name){
     	var path = mainForm.listview.getItemText(item, lv_path);
     	if (!#path){return ; }
-        logForm.edit.print('打开文件:'+mainForm.listview.getItemText(item, lv_name));
         opensavefileWith(path)
     }//复制路径
     elseif(subItem == lv_path){
@@ -388,7 +387,7 @@ opensavefileWith = function(file_path){
 		return; 
 	}
 	file_path = fsys.file(file_path).path;
-	logForm.edit.print("open file",file_path);
+	logForm.edit.print("打开文件:",io.splitpath(file_path).file);
 	fsys.openWith(file_path);
 }
 
