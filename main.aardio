@@ -299,7 +299,7 @@ merge_invoices_fitz = function(path_from){
     logForm.edit.print("save:",save_path);
     logForm.edit.print("cur path:",io.curDir());
     mainForm.progress.stepIt(); // 4
-    if (mainForm.cbox_print.checked){opensavefileWith();}
+    if (mainForm.cbox_print.checked){opensavefileWith(save_path);}
     mainForm.progress.stepIt(); // 5
 }
 
