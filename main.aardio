@@ -1,54 +1,20 @@
-/*
-启动参数名前导字符可以为任意个数 / 或 - 。
-参数值可以空格或等号分开，例如： "/opt test" 或 "--opt=test" 。
-*/
 import py3;
 //import py3.pip;
 //py3.pip("install","PyMuPDF");
-
-if(#_ARGV){
-	if(_ARGV.attach){
-		import console;
-		py3.export.aardio = {
-			log_ = function(str){
-				console.log(str);
-			}
-		};
-
-	}
-	else{
-		import console.init;
-		py3.export.aardio = {log_ = function(str){}};
-	}
-	
-	//console.attach(-1);
-	var pyMain = py3.import("pyMain");
-	var out_file_path = pyMain.aardio_main(_ARGV);
-	if(!out_file_path){return ; };
-	
-	if(_ARGV.print){
-		import fsys.file;
-		import fsys.openWith
-		file_path = fsys.file(out_file_path).path;
-		console.log("open file",file_path);
-		fsys.openWith(file_path);
-	}
-	return;
-}
-
 import win.ui;
 /*DSG{{*/
 mainForm = win.form(text="MI2A4";right=703;bottom=423)
 mainForm.add(
 addFile={cls="button";text="添加文件";left=616;top=256;right=696;bottom=280;db=1;dr=1;z=16};
 amounts={cls="static";text="0";left=624;top=144;right=696;bottom=168;align="center";dr=1;dt=1;transparent=1;z=13};
-btn_get_path={cls="button";text="选择";left=528;top=384;right=608;bottom=408;db=1;dr=1;z=6};
+btn_get_path={cls="button";text="选择";left=528;top=384;right=568;bottom=408;db=1;dr=1;z=6};
 btn_merge={cls="button";text="合并";left=616;top=320;right=696;bottom=344;db=1;dr=1;z=3};
 btn_merge_cur={cls="button";text="合并选中";left=616;top=288;right=696;bottom=312;db=1;dr=1;z=7};
-btn_print={cls="button";text="打印";left=616;top=384;right=696;bottom=408;db=1;dr=1;z=23};
+btn_print={cls="button";text="打印";left=576;top=384;right=616;bottom=408;db=1;dr=1;z=23};
 but_del_all={cls="button";text="DelA";left=656;top=224;right=696;bottom=248;db=1;dr=1;z=18};
 but_del_cur={cls="button";text="Del";left=616;top=224;right=656;bottom=248;db=1;dr=1;z=17};
 button={cls="button";text="i";left=680;top=8;right=696;bottom=24;dr=1;dt=1;z=22};
+button2={cls="button";text="打开";left=480;top=384;right=520;bottom=408;db=1;dr=1;z=27};
 cbox_print={cls="checkbox";text="并打印";left=624;top=352;right=688;bottom=368;db=1;dr=1;z=24};
 combobox={cls="combobox";left=552;top=8;right=608;bottom=28;dr=1;dt=1;edge=1;items={"right","center","left"};mode="dropdownlist";z=26};
 cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
@@ -56,7 +22,7 @@ cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="
 def_layout={cls="radiobutton";text="横向 2x2";left=144;top=8;right=216;bottom=24;dl=1;dt=1;group=1;z=21};
 file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
-out_path={cls="edit";text="./out.pdf";left=72;top=384;right=520;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
+out_path={cls="edit";text="./out.pdf";left=72;top=384;right=472;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
 progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1;dl=1;dr=1;edge=1;max=5;min=0;z=19};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
