@@ -6,11 +6,14 @@
 	</folder>
 	<folder name="窗体文件" path="dlg" comment="目录" embed="true" local="false" ignored="false">
 		<file name="log_out.aardio" path="dlg\log_out.aardio" comment="dlg\log_out.aardio"/>
+		<file name="tools.aardio" path="dlg\tools.aardio" comment="dlg\tools.aardio"/>
+		<file name="c2n.aardio" path="dlg\c2n.aardio" comment="dlg\c2n.aardio"/>
 	</folder>
 	<folder name="开发工具" path="tools" embed="false" comment="目录" local="false" ignored="true">
 		<file name="安装模块" path="tools\pip.aardio" comment="tools\pip.aardio"/>
 	</folder>
 	<folder name="Python" path="py" embed="false" comment="Python 代码或模块请放到这个目录下" local="true" ignored="false">
 		<file name="pyMain.py" path="py\pyMain.py" comment="py\pyMain.py"/>
+		<file name="c2n.py" path="py\c2n.py" comment="py\c2n.py"/>
 	</folder>
 </project>

@@ -5,4 +5,5 @@ lib/
 py/*
 tools/
 !py/pyMain.py
+!py/c2n.py
 *.PDF

@@ -1,0 +1,26 @@
+import win.ui;
+import win.ui.minmax;
+/*DSG{{*/
+var winform = win.form(text="Tools";right=349;bottom=199)
+winform.add(
+tab={cls="tab";left=0;top=0;right=352;bottom=200;db=1;dl=1;dr=1;dt=1;edge=1;z=1}
+)
+/*}}*/
+
+// 窗口最小size
+win.ui.minmax(winform,344,220);
+var frmPage = winform.tab.loadForm("\dlg\c2n.aardio");   
+
+winform.onClose = function(hwnd,message,wParam,lParam){
+    // 隐藏窗口而不是关闭
+    winform.hide();
+    // 返回false阻止默认关闭行为
+    return false;
+}
+winform.trigger = function(){
+	winform.hide = !winform.hide;
+}
+
+//winform.show();
+//win.loopMessage();
+return winform;

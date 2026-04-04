@@ -1,0 +1,61 @@
+import win.ui;
+import win.ui.minmax;
+import py3;
+import win.clip;
+/*DSG{{*/
+var winform = win.form(text='数字大写\u21C4';right=343;bottom=191)
+winform.add(
+btnCpcn={cls="button";text='\uD83D\uDCCB';left=256;top=72;right=280;bottom=96;db=1;dr=1;z=8};
+btnCpnum={cls="button";text='\uD83D\uDCCB';left=64;top=96;right=88;bottom=120;dl=1;dt=1;z=6};
+btnPutcn={cls="button";text='\uD83D\uDCCB';left=280;top=72;right=304;bottom=96;db=1;dr=1;z=9};
+btnPutnum={cls="button";text='\uD83D\uDCCB';left=40;top=96;right=64;bottom=120;dl=1;dt=1;z=5};
+btnc2n={cls="button";text='\u2B06\uFE0F';left=136;top=72;right=160;bottom=120;db=1;dl=1;dt=1;font=LOGFONT(h=-29);z=4};
+btnn2c={cls="button";text='\u2B07\uFE0F';left=184;top=72;right=208;bottom=120;db=1;dr=1;dt=1;font=LOGFONT(h=-29);z=3};
+edcn={cls="edit";text="壹元整";left=0;top=128;right=344;bottom=192;autohscroll=false;db=1;dl=1;dr=1;edge=1;font=LOGFONT(h=-20);multiline=1;vscroll=1;z=2};
+ednum={cls="edit";text="1";left=0;top=0;right=344;bottom=64;autohscroll=false;dl=1;dr=1;dt=1;edge=1;font=LOGFONT(h=-20);multiline=1;vscroll=1;z=1};
+static={cls="static";text='\u2B06\uFE0F \u2B07\uFE0F';left=40;top=72;right=88;bottom=96;align="center";center=1;dl=1;dt=1;font=LOGFONT(h=-24);transparent=1;z=7};
+static2={cls="static";text='\u2B06\uFE0F \u2B07\uFE0F';left=256;top=96;right=304;bottom=120;align="center";center=1;db=1;dr=1;font=LOGFONT(h=-24);transparent=1;z=10};
+static3={cls="static";text='\u21C4';left=160;top=80;right=184;bottom=112;align="center";center=1;font=LOGFONT(h=-24);transparent=1;z=11}
+)
+/*}}*/
+
+// 窗口最小size
+win.ui.minmax(winform,344,192);
+var c2n = py3.import("c2n");
+
+
+
+winform.btnc2n.oncommand = function(id,event){
+	if(winform.edcn.text){
+		var num = c2n.chinese_to_number(winform.edcn.text);
+		winform.ednum.text = num;
+	}
+}
+
+winform.btnn2c.oncommand = function(id,event){
+	var num = tonumber(winform.ednum.text);
+	if(num){
+		var text = c2n.number_to_chinese(num);
+		winform.edcn.text = text;
+	}
+}
+
+winform.btnPutnum.oncommand = function(id,event){
+	winform.ednum.text = win.clip.read();
+}
+
+winform.btnCpnum.oncommand = function(id,event){
+	win.clip.write(winform.ednum.text);
+}
+
+winform.btnCpcn.oncommand = function(id,event){
+	win.clip.write(winform.edcn.text);
+}
+
+winform.btnPutcn.oncommand = function(id,event){
+	winform.edcn.text = win.clip.read();
+}
+
+winform.show();
+win.loopMessage();
+return winform;

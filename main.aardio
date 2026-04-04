@@ -2,27 +2,29 @@ import py3;
 //import py3.pip;
 //py3.pip("install","PyMuPDF");
 import win.ui;
+import win.ui.minmax;
 /*DSG{{*/
 mainForm = win.form(text="MI2A4";right=703;bottom=423)
 mainForm.add(
 addFile={cls="button";text="添加文件";left=616;top=256;right=696;bottom=280;db=1;dr=1;z=16};
-amounts={cls="static";text="0";left=624;top=144;right=696;bottom=168;align="center";dr=1;dt=1;transparent=1;z=13};
-btn_get_path={cls="button";text="选择";left=528;top=384;right=568;bottom=408;db=1;dr=1;z=6};
+amounts={cls="static";text="0";left=624;top=144;right=696;bottom=168;align="center";dr=1;dt=1;notify=1;transparent=1;z=13};
+btnOpen={cls="button";text="打开";left=528;top=384;right=568;bottom=408;db=1;dr=1;z=27};
+btnTools={cls="button";text="T";left=672;top=384;right=696;bottom=408;db=1;dr=1;z=28};
+btn_get_path={cls="button";text="选择";left=576;top=384;right=616;bottom=408;db=1;dr=1;z=6};
 btn_merge={cls="button";text="合并";left=616;top=320;right=696;bottom=344;db=1;dr=1;z=3};
 btn_merge_cur={cls="button";text="合并选中";left=616;top=288;right=696;bottom=312;db=1;dr=1;z=7};
-btn_print={cls="button";text="打印";left=576;top=384;right=616;bottom=408;db=1;dr=1;z=23};
+btn_print={cls="button";text="打印";left=624;top=384;right=664;bottom=408;db=1;dr=1;z=23};
 but_del_all={cls="button";text="DelA";left=656;top=224;right=696;bottom=248;db=1;dr=1;z=18};
 but_del_cur={cls="button";text="Del";left=616;top=224;right=656;bottom=248;db=1;dr=1;z=17};
 button={cls="button";text="i";left=680;top=8;right=696;bottom=24;dr=1;dt=1;z=22};
-button2={cls="button";text="打开";left=480;top=384;right=520;bottom=408;db=1;dr=1;z=27};
 cbox_print={cls="checkbox";text="并打印";left=624;top=352;right=688;bottom=368;db=1;dr=1;z=24};
 combobox={cls="combobox";left=552;top=8;right=608;bottom=28;dr=1;dt=1;edge=1;items={"right","center","left"};mode="dropdownlist";z=26};
-cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;transparent=1;z=15};
+cur_amounts={cls="static";text="0";left=624;top=192;right=696;bottom=216;align="center";db=1;dr=1;dt=1;notify=1;transparent=1;z=15};
 cur_file_num={cls="static";text="0";left=624;top=96;right=696;bottom=120;align="center";dr=1;dt=1;transparent=1;z=11};
 def_layout={cls="radiobutton";text="横向 2x2";left=144;top=8;right=216;bottom=24;dl=1;dt=1;group=1;z=21};
 file_num={cls="static";text="0";left=624;top=48;right=696;bottom=72;align="center";dr=1;dt=1;transparent=1;z=9};
 listview={cls="listview";left=16;top=32;right=608;bottom=368;acceptfiles=1;ah=1;aw=1;border=1;db=1;dl=1;dr=1;dt=1;edge=1;fullRow=1;gridLines=1;vscroll=1;z=2};
-out_path={cls="edit";text="./out.pdf";left=72;top=384;right=472;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
+out_path={cls="edit";text="./out.pdf";left=72;top=384;right=520;bottom=408;autohscroll=false;autovscroll=false;db=1;dl=1;dr=1;edge=1;z=4};
 out_path_txt={cls="static";text="保存路径";left=16;top=392;right=72;bottom=408;db=1;dl=1;transparent=1;z=5};
 progress={cls="progress";left=0;top=416;right=704;bottom=426;color=0x00FF00;db=1;dl=1;dr=1;edge=1;max=5;min=0;z=19};
 static={cls="static";text="拖入PDF";left=16;top=8;right=96;bottom=24;dl=1;dt=1;notify=1;transparent=1;z=1};
@@ -34,6 +36,9 @@ static6={cls="static";text="对齐方式：";left=496;top=8;right=560;bottom=24;
 static7={cls="static";text="选中金额：";left=624;top=168;right=696;bottom=192;dr=1;dt=1;transparent=1;z=14}
 )
 /*}}*/
+
+// 窗口最小size
+win.ui.minmax(mainForm,650,424);
 
 var logForm = mainForm.loadForm("\dlg\log_out.aardio");
 logForm.edit.print("releases 1.1.6:");
@@ -360,6 +365,34 @@ opensavefileWith = function(file_path){
 mainForm.btn_print.oncommand = function(id,event){
     // 打开合并后的文件
 	opensavefileWith(mainForm.out_path.text);
+}
+
+var toolsForm = mainForm.loadForm("\dlg\tools.aardio");
+mainForm.btnTools.oncommand = function(id,event){
+
+	toolsForm.trigger();
+}
+
+mainForm.amounts.oncommand = function(id,event){
+	win.clip.write(mainForm.amounts.text);
+	logForm.edit.print('复制金额到剪贴板:',mainForm.amounts.text);
+}
+
+mainForm.cur_amounts.oncommand = function(id,event){
+	win.clip.write(mainForm.cur_amounts.text);
+	logForm.edit.print('复制选中金额到剪贴板:',mainForm.cur_amounts.text);
+}
+
+mainForm.btnOpen.oncommand = function(id,event){
+	var path_ = mainForm.out_path.text;
+	if(string.startsWith(path_,"./")){
+		path_ = run_dir + string.slice(path_,3);
+		if(!io.exist(path_)){
+			path_ = run_dir;
+		}
+	}
+	logForm.edit.print('open dir:',path_);
+	process.popen.cmd('explorer.exe /select,"' + path_ + '"');
 }
 
 mainForm.show();
